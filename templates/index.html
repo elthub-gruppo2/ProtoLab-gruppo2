@@ -5,52 +5,63 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ProtoLab</title>
     <link rel="stylesheet" href="/static/css/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
+    <div class="scanlines"></div>
+
     <div id="loginView" class="login-view">
         <div class="login-card">
-            <h1 class="login-title">Proto<span>Lab</span></h1>
-            <p class="login-subtitle">Seleziona il tuo ruolo per accedere</p>
+            <div class="login-glow"></div>
+            <h1 class="login-title">PROTO<span>LAB</span></h1>
+            <p class="login-subtitle">// SELEZIONA PROFILO DI ACCESSO</p>
             <div class="login-roles">
                 <button class="role-btn" onclick="loginAs('engineer')">
-                    <div class="role-icon">&#9881;</div>
+                    <div class="role-icon"><span>&#9881;</span></div>
                     <div class="role-info">
-                        <div class="role-name">Engineer / Tech Lead</div>
+                        <div class="role-name">ENGINEER / TECH LEAD</div>
                         <div class="role-desc">Crea prototipi, definisci test, aggiorna esiti e stato</div>
                     </div>
+                    <div class="role-arrow">&#8250;</div>
                 </button>
                 <button class="role-btn" onclick="loginAs('coordinator')">
-                    <div class="role-icon">&#128202;</div>
+                    <div class="role-icon"><span>&#128202;</span></div>
                     <div class="role-info">
-                        <div class="role-name">Coordinator</div>
+                        <div class="role-name">COORDINATOR</div>
                         <div class="role-desc">Consulta stato e readiness dei prototipi</div>
                     </div>
+                    <div class="role-arrow">&#8250;</div>
                 </button>
             </div>
+            <div class="login-footer">SYSTEM v2.0 // SECURE ACCESS</div>
         </div>
     </div>
 
     <div id="appView" style="display:none">
         <header>
-            <h1>Proto<span>Lab</span></h1>
+            <div class="header-left">
+                <h1>PROTO<span>LAB</span></h1>
+                <div class="header-divider"></div>
+                <span class="header-status">ONLINE</span>
+            </div>
             <div class="header-right">
                 <span id="roleLabel" class="role-badge"></span>
-                <button class="btn btn-outline btn-sm header-logout" onclick="logout()">Cambia ruolo</button>
+                <button class="btn btn-outline btn-sm header-logout" onclick="logout()">CAMBIA RUOLO</button>
             </div>
         </header>
 
         <div class="container">
             <div id="listView" class="list-view">
                 <div class="toolbar">
-                    <h2>Prototipi</h2>
+                    <h2>PROTOTIPI</h2>
                     <button class="btn btn-primary engineer-only" onclick="openCreateModal()">+ Nuovo Prototipo</button>
                 </div>
                 <div class="card">
                     <div id="protoTableContainer">
                         <div class="empty-state" id="emptyState">
+                            <div class="empty-icon">&#9881;</div>
                             <p>Nessun prototipo registrato</p>
-                            <button class="btn btn-primary engineer-only" onclick="openCreateModal()">Crea il primo prototipo</button>
+                            <button class="btn btn-primary engineer-only" onclick="openCreateModal()">Inizializza Prototipo</button>
                         </div>
                         <table id="protoTable" style="display:none">
                             <thead>
@@ -79,7 +90,7 @@
 
                 <div class="card" style="margin-bottom:20px">
                     <div class="card-header">
-                        <h3>Test Cases</h3>
+                        <h3>TEST CASES</h3>
                         <button class="btn btn-primary btn-sm engineer-only" onclick="openTestModal()">+ Aggiungi Test</button>
                     </div>
                     <div id="testsContainer">
