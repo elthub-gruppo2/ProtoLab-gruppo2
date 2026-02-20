@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProtoLab</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="loginView" class="login-view">
+        <div class="login-card">
+            <h1 class="login-title">Proto<span>Lab</span></h1>
+            <p class="login-subtitle">Seleziona il tuo ruolo per accedere</p>
+            <div class="login-roles">
+                <button class="role-btn" onclick="loginAs('engineer')">
+                    <div class="role-icon">&#9881;</div>
+                    <div class="role-info">
+                        <div class="role-name">Engineer / Tech Lead</div>
+                        <div class="role-desc">Crea prototipi, definisci test, aggiorna esiti e stato</div>
+                    </div>
+                </button>
+                <button class="role-btn" onclick="loginAs('coordinator')">
+                    <div class="role-icon">&#128202;</div>
+                    <div class="role-info">
+                        <div class="role-name">Coordinator</div>
+                        <div class="role-desc">Consulta stato e readiness dei prototipi</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="appView" style="display:none">
+        <header>
+            <h1>Proto<span>Lab</span></h1>
+            <div class="header-right">
+                <span id="roleLabel" class="role-badge"></span>
+                <button class="btn btn-outline btn-sm header-logout" onclick="logout()">Cambia ruolo</button>
+            </div>
+        </header>
+
+        <div class="container">
+            <div id="listView" class="list-view">
+                <div class="toolbar">
+                    <h2>Prototipi</h2>
+                    <button class="btn btn-primary engineer-only" onclick="openCreateModal()">+ Nuovo Prototipo</button>
+                </div>
+                <div class="card">
+                    <div id="protoTableContainer">
+                        <div class="empty-state" id="emptyState">
+                            <p>Nessun prototipo registrato</p>
+                            <button class="btn btn-primary engineer-only" onclick="openCreateModal()">Crea il primo prototipo</button>
+                        </div>
+                        <table id="protoTable" style="display:none">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nome</th>
+                                    <th>Area</th>
+                                    <th>Owner</th>
+                                    <th>Data Target</th>
+                                    <th>Stato</th>
+                                    <th>Readiness</th>
+                                    <th class="engineer-only">Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody id="protoBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="detailView" class="detail-view">
+                <div class="back-link" onclick="showList()">&#8592; Torna alla lista</div>
+                <div id="detailHeader"></div>
+                <div id="gateStatus"></div>
+                <div id="statsRow" class="stats-row"></div>
+
+                <div class="card" style="margin-bottom:20px">
+                    <div class="card-header">
+                        <h3>Test Cases</h3>
+                        <button class="btn btn-primary btn-sm engineer-only" onclick="openTestModal()">+ Aggiungi Test</button>
+                    </div>
+                    <div id="testsContainer">
+                        <div class="empty-state" id="emptyTests">
+                            <p>Nessun test case definito</p>
+                        </div>
+                        <table id="testsTable" style="display:none">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Titolo</th>
+                                    <th>Tipo</th>
+                                    <th>Esito</th>
+                                    <th class="engineer-only">Azioni</th>
+                                </tr>
+                            </thead>
+                            <tbody id="testsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="protoModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="protoModalTitle">Nuovo Prototipo</h3>
+                <button class="close-btn" onclick="closeModal('protoModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="protoEditMode" value="create">
+                <div id="protoErrors" class="form-errors" style="display:none"></div>
+                <div class="form-group">
+                    <label>ID Prototipo</label>
+                    <input type="text" id="protoId" placeholder="es. PROTO-001">
+                </div>
+                <div class="form-group">
+                    <label>Nome <span class="field-hint">(min. 3 caratteri)</span></label>
+                    <input type="text" id="protoName" placeholder="Nome del prototipo" minlength="3">
+                </div>
+                <div class="form-group">
+                    <label>Area</label>
+                    <select id="protoArea">
+                        <option value="Space">Space</option>
+                        <option value="Automotive">Automotive</option>
+                        <option value="Industrial">Industrial</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Owner <span class="field-hint">(min. 2 caratteri)</span></label>
+                    <input type="text" id="protoOwner" placeholder="Responsabile" minlength="2">
+                </div>
+                <div class="form-group">
+                    <label>Data Target</label>
+                    <input type="date" id="protoDate">
+                </div>
+                <div class="form-group" id="statusGroup" style="display:none">
+                    <label>Stato</label>
+                    <select id="protoStatus">
+                        <option value="DESIGN">Design</option>
+                        <option value="BUILD">Build</option>
+                        <option value="TEST">Test</option>
+                        <option value="READY">Ready</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('protoModal')">Annulla</button>
+                <button class="btn btn-primary" onclick="savePrototype()">Salva</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="testModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="testModalTitle">Nuovo Test Case</h3>
+                <button class="close-btn" onclick="closeModal('testModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="testEditMode" value="create">
+                <div class="form-group">
+                    <label>ID Test</label>
+                    <input type="text" id="testId" placeholder="es. TC-001">
+                </div>
+                <div class="form-group">
+                    <label>Titolo</label>
+                    <input type="text" id="testTitle" placeholder="Descrizione del test">
+                </div>
+                <div class="form-group">
+                    <label>Tipo</label>
+                    <select id="testType">
+                        <option value="FUNCTIONAL">Functional</option>
+                        <option value="ENVIRONMENTAL">Environmental</option>
+                        <option value="INTEGRATION">Integration</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Esito</label>
+                    <select id="testResult">
+                        <option value="NOT_RUN">Non Eseguito</option>
+                        <option value="PASS">Superato</option>
+                        <option value="FAIL">Fallito</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('testModal')">Annulla</button>
+                <button class="btn btn-primary" onclick="saveTest()">Salva</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="execTestModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Esecuzione Test</h3>
+                <button class="close-btn" onclick="closeModal('execTestModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="execTestInfo" class="exec-test-info"></div>
+                <div id="execReadinessBar" class="exec-readiness"></div>
+                <div class="form-group" style="margin-top:20px">
+                    <label>Esito del test</label>
+                    <div class="exec-result-buttons">
+                        <button class="btn btn-exec-result pass" id="execBtnPass" onclick="selectExecResult('PASS')">Superato</button>
+                        <button class="btn btn-exec-result fail" id="execBtnFail" onclick="selectExecResult('FAIL')">Fallito</button>
+                    </div>
+                </div>
+                <input type="hidden" id="execTestId">
+                <input type="hidden" id="execProtoId">
+                <input type="hidden" id="execResult" value="">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('execTestModal')">Annulla</button>
+                <button class="btn btn-primary" id="execSaveBtn" onclick="saveExecTest()" disabled>Salva Esito</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="dialogModal">
+        <div class="modal dialog-modal">
+            <div class="modal-header">
+                <h3 id="dialogTitle">Conferma</h3>
+                <button class="close-btn" onclick="closeDialog(false)">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="dialogIcon" class="dialog-icon"></div>
+                <p id="dialogMessage" class="dialog-message"></p>
+                <div id="dialogDetails" class="dialog-details" style="display:none"></div>
+            </div>
+            <div class="modal-footer" id="dialogFooter"></div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
